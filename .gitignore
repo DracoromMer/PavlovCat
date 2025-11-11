@@ -73,3 +73,19 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+# Machine Learning Agents specific exclusions
+# These directories contain training data, models, and other artifacts generated during ML-Agents training.
+/results/
+/models/
+/summaries/
+/tf_logs/
+/ml-agents-envs/
+/ml-agents-trainers/
+
+# Python virtual environment (if used)
+/venv/
+.env
+
+# Optional: If you have specific data or logs that are generated during agent interaction but are not essential for the project.
+/AgentData/
+/Logs/
