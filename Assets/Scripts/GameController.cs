@@ -1,18 +1,35 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class GameController : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    public Transform playerTransform;
+    public Transform evadeAgentTransform;
+
+    public TextMeshPro livesText;
+
+    public int lives = 3;
+
+    void Awake()
     {
-        
+
     }
 
-    // Update is called once per frame
-    void Update()
+    public void PlayerTouchAgent()
     {
-        
+        lives--;
+        UpdateUI();
+        if (lives <= 0)
+        {
+            // Handle game over logic here
+            Debug.Log("Game Over!");
+        }
     }
+    public void UpdateUI()
+    {
+        livesText.text = "Lives: " + lives.ToString();
+    }
+
 }
