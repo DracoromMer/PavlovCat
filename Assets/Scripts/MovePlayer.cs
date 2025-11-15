@@ -5,7 +5,7 @@ using UnityEngine;
 public class MovePlayer : MonoBehaviour
 {
     [SerializeField] SpriteRenderer visual;
-    const float MOVEMENT_SPEED = 5f;
+    const float MOVEMENT_SPEED = 2.5f;
     public GameController gameController;
 
     void Start()
@@ -30,7 +30,7 @@ public class MovePlayer : MonoBehaviour
     }
     void OCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("EvadeAgent"))
+        if (collision.gameObject.CompareTag("Cat"))
         {
             gameController.PlayerTouchAgent();
         }
