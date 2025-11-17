@@ -26,6 +26,7 @@ In this project the Unity ML was implemented in 1 main way:
 
 ## Colaborators
 [Eduardo Barreto](https://github.com/galinaco)
+
 [Daniel Costa](https://github.com/Danieu10)
 
 ## Advisor
