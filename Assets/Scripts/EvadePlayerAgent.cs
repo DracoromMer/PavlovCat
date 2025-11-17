@@ -17,20 +17,19 @@ public class EvadePlayerAgent : Agent
     [SerializeField]
     float moveSpeed = 3f;
     Vector3 distance = new Vector3();
-    Vector3 lastdistance = new Vector3();
+    float lastDistance;
 
     public override void OnEpisodeBegin()
     {
         transform.position = new Vector3(-3.5f,0,0);
         Vector3 d = pursuerTransform.position - transform.position;
-        lastdistance = d;
+        lastDistance = Vector2.Distance(transform.position, pursuerTransform.position);
     }
      void Start() 
     {
         Learned.SetActive(false);
         animator = GetComponentInChildren<Animator>();
         rb = GetComponent<Rigidbody2D>();
-        lastdistance = distance;
     }
     void Update()
     {
@@ -63,16 +62,25 @@ public class EvadePlayerAgent : Agent
         float moveX = actions.ContinuousActions[0];
         float moveY = actions.ContinuousActions[1];
         
-        
-        Vector3 distance = (pursuerTransform.position - transform.position);
         Vector3 movement = new Vector2(moveX, moveY);
+        Vector3 distance = (pursuerTransform.position - transform.position);
+        
         GameObject pursuer = GameObject.FindGameObjectWithTag("Player");
         if (pursuer != null)
         {
-            AddReward(0.1f * distance.normalized.magnitude);
-            lastdistance = distance;
+            AddReward(0.1f * distance.magnitude);
         }
+        
+        
 
+        // recompensa por AUMENTAR distância
+
+        
+
+       
+
+        // pequena punição constante para evitar ficar parado
+        AddReward(-0.001f);
         rb.velocity = movement * moveSpeed;
         //transform.position += movement * moveSpeed * Time.deltaTime;
         
@@ -94,7 +102,8 @@ public class EvadePlayerAgent : Agent
         }
         if (collision.gameObject.CompareTag("fence"))
         {
-            AddReward(-0.5f);
+            //AddReward(-0.5f);
         }
+        
     }
 }

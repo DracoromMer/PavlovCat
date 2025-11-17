@@ -22,7 +22,7 @@ public class EvadePlayerAgentExample : Agent
     public override void Initialize()
     {
         rb = GetComponent<Rigidbody2D>();
-
+        /*
         if (player == null)
         {
             GameObject p = GameObject.FindGameObjectWithTag("Player");
@@ -43,6 +43,7 @@ public class EvadePlayerAgentExample : Agent
         {
             lastPlayerPos = player.localPosition;
         }
+        */
     }
 
     public override void OnEpisodeBegin()
@@ -51,7 +52,7 @@ public class EvadePlayerAgentExample : Agent
         transform.localPosition = new Vector2(-3.5f, 0 );
 
         // Reset player position somewhere else in the arena
-        if (player != null)
+        /*if (player != null)
         {
             player.localPosition = new Vector2(3.5f, 0);
 
@@ -60,10 +61,12 @@ public class EvadePlayerAgentExample : Agent
 
         // Stop cat movement
         if (rb != null) rb.velocity = Vector2.zero;
+        */
     }
 
     public override void CollectObservations(VectorSensor sensor)
-    {
+    {   
+        /*
         if (player == null)
         {
             // If something is wrong, still keep sensor sizes consistent
@@ -72,20 +75,25 @@ public class EvadePlayerAgentExample : Agent
             sensor.AddObservation(Vector2.zero); // agent velocity
             return;
         }
+        */
 
         // Relative position from cat to player
         Vector2 toPlayer = (Vector2)player.localPosition - (Vector2)transform.localPosition;
-
+        
+        /*
         // Approximate player velocity
         Vector2 playerVel = ((Vector2)player.localPosition - lastPlayerPos) / Time.deltaTime;
         lastPlayerPos = player.localPosition;
+        */
+        /*
         // Agent velocity
         Vector2 agentVel = rb != null ? rb.velocity : Vector2.zero;
+        */
 
         // Normalize by arena size and moveSpeed to keep values ~[-1,1]
         sensor.AddObservation(toPlayer / arenaHalfSize);   // 2 floats
-        sensor.AddObservation(playerVel / moveSpeed);      // 2 floats
-        sensor.AddObservation(agentVel / moveSpeed);       // 2 floats
+        //sensor.AddObservation(playerVel / moveSpeed);      // 2 floats
+        //sensor.AddObservation(agentVel / moveSpeed);       // 2 floats
     }
 
     public override void OnActionReceived(ActionBuffers actions)
@@ -95,31 +103,21 @@ public class EvadePlayerAgentExample : Agent
         float moveY = Mathf.Clamp(actions.ContinuousActions[1], -1f, 1f);
         Vector2 moveDir = new Vector2(moveX, moveY);
 
-        if (rb != null)
-        {
-            rb.velocity = moveDir * moveSpeed;
-        }
-        else
-        {
-            transform.localPosition += (Vector3)(moveDir * moveSpeed * Time.deltaTime);
-        }
+        rb.velocity = moveDir * moveSpeed;
+        
+
 
         // Flip sprite
-        if (visual != null)
-        {
-            if (moveX > 0.01f) visual.flipX = false;
-            else if (moveX < -0.01f) visual.flipX = true;
-        }
+ 
+        if (moveX > 0.01f) visual.flipX = false;
+        else if (moveX < -0.01f) visual.flipX = true;
 
         // Reward for staying FAR from the player
-        if (player != null)
-        {
-            float dist = Vector2.Distance(transform.localPosition, player.localPosition);
-            float distNorm = Mathf.Clamp01(dist / arenaHalfSize); // 0..1
 
-            // Small positive reward each step for distance
-            AddReward(0.002f * distNorm);
-        }
+        float dist = Vector2.Distance(transform.localPosition, player.localPosition);
+
+        // Small positive reward each step for distance
+        AddReward(0.002f * dist);
 
         // Small time penalty so it does not learn to just stand still forever
         AddReward(-0.001f);
@@ -139,12 +137,7 @@ public class EvadePlayerAgentExample : Agent
         if (collision.gameObject.CompareTag("Player"))
         {
             AddReward(-1.0f);
-
-            if (gameController != null)
-            {
-                gameController.PlayerTouchAgent();
-            }
-
+            gameController.PlayerTouchAgent();
             EndEpisode();
         }
 
@@ -152,6 +145,15 @@ public class EvadePlayerAgentExample : Agent
         if (collision.gameObject.CompareTag("fence"))
         {
             AddReward(-0.1f);
+        }
+
+        
+    }
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.gameObject.CompareTag("ledge"))
+        {
+            AddReward(-0.2f);
         }
     }
 }
