@@ -16,7 +16,7 @@ In this project the Unity ML was implemented in 1 main way:
 - The agent was trained to move away from the player and stay inside a defined area, learning how to evade instead of simply following a fixed “run in the opposite direction” script. This makes the movement smoother and more natural, since the agent reacts to the player’s position, distance and direction in real time.
   
 ### 
--Using ML for this behavior makes it easier to tune difficulty: by changing rewards, penalties or environment settings we can retrain the model and quickly obtain a new behavior, instead of rewriting complex AI code. This shows how ML can save development time and help create enemies that feel more adaptive and interesting to play against.
+- Using ML for this behavior makes it easier to tune difficulty: by changing rewards, penalties or environment settings we can retrain the model and quickly obtain a new behavior, instead of rewriting complex AI code. This shows how ML can save development time and help create enemies that feel more adaptive and interesting to play against.
 
 
 ## References
