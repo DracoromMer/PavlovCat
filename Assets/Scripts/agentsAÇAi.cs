@@ -7,125 +7,83 @@ using Unity.MLAgents.Sensors;
 
 public class EvadePlayerAgentParaense : Agent
 {
-    [Header("References")]
-    [SerializeField] private Transform player;           // Player transform
-    [SerializeField] private SpriteRenderer visual;      // Cat sprite
+    [Header("Player Components")]
+    [SerializeField] private Transform player;         
+    [SerializeField] private SpriteRenderer visual;      
     [SerializeField] private GameController gameController;
+    private Rigidbody2D rb;
+    private Vector2 lastPlayerPos;
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 3f;
-    [SerializeField] private float arenaHalfSize = 5f;   // -5..5 on X & Y
 
-    private Rigidbody2D rb;
-    private Vector2 lastPlayerPos;
+
+    [SerializeField] private float arenaHalfSize = 5f;   
+
+    
 
     public override void Initialize()
     {
         rb = GetComponent<Rigidbody2D>();
-        /*
-        if (player == null)
-        {
-            GameObject p = GameObject.FindGameObjectWithTag("Player");
-            if (p != null) player = p.transform;
-        }
-
-        if (visual == null)
-        {
-            visual = GetComponentInChildren<SpriteRenderer>();
-        }
-
-        if (gameController == null)
-        {
-            gameController = FindObjectOfType<GameController>();
-        }
-
-        if (player != null)
-        {
-            lastPlayerPos = player.localPosition;
-        }
-        */
+       
     }
 
     public override void OnEpisodeBegin()
     {
-        // Reset agent position
+        // Reset position of the agent
         transform.localPosition = new Vector2(-3.5f, 0 );
-
-        // Reset player position somewhere else in the arena
-        /*if (player != null)
-        {
-            player.localPosition = new Vector2(3.5f, 0);
-
-            lastPlayerPos = player.localPosition;
-        }
-
-        // Stop cat movement
-        if (rb != null) rb.velocity = Vector2.zero;
-        */
+        
     }
 
     public override void CollectObservations(VectorSensor sensor)
     {   
-        /*
-        if (player == null)
-        {
-            // If something is wrong, still keep sensor sizes consistent
-            sensor.AddObservation(Vector2.zero); // relative position
-            sensor.AddObservation(Vector2.zero); // player velocity
-            sensor.AddObservation(Vector2.zero); // agent velocity
-            return;
-        }
-        */
+       
 
-        // Relative position from cat to player
+        // Vector that gets the distance between the player and the Cat
         Vector2 toPlayer = (Vector2)player.localPosition - (Vector2)transform.localPosition;
-        
-        /*
-        // Approximate player velocity
-        Vector2 playerVel = ((Vector2)player.localPosition - lastPlayerPos) / Time.deltaTime;
-        lastPlayerPos = player.localPosition;
-        */
-        /*
-        // Agent velocity
-        Vector2 agentVel = rb != null ? rb.velocity : Vector2.zero;
-        */
+    
 
-        // Normalize by arena size and moveSpeed to keep values ~[-1,1]
-        sensor.AddObservation(toPlayer / arenaHalfSize);   // 2 floats
-        //sensor.AddObservation(playerVel / moveSpeed);      // 2 floats
-        //sensor.AddObservation(agentVel / moveSpeed);       // 2 floats
+        //Easing the information for the AI to process
+        sensor.AddObservation(toPlayer / arenaHalfSize);   
+      
     }
 
     public override void OnActionReceived(ActionBuffers actions)
     {
-        // Continuous actions: [-1,1] for X and Y
+        // Assining two numbers, one for the X axis, and other for the Y axis
         float moveX = Mathf.Clamp(actions.ContinuousActions[0], -1f, 1f);
         float moveY = Mathf.Clamp(actions.ContinuousActions[1], -1f, 1f);
-        Vector2 moveDir = new Vector2(moveX, moveY);
 
+        //Creating a Vector2 to control the movement based on the variables above
+        Vector2 moveDir = new Vector2(moveX, moveY);
+       //Using the Vector to add velocity to the Rigidbody and controlling the speed with a float
         rb.velocity = moveDir * moveSpeed;
         
 
 
-        // Flip sprite
- 
-        if (moveX > 0.01f) visual.flipX = false;
-        else if (moveX < -0.01f) visual.flipX = true;
+        // Condicionals to flip the sprite based on the moveX component in the moving Vector
+        if (moveX > 0.01f) 
+        {
+        visual.flipX = false;
+        }
+        else if (moveX < -0.01f) 
+        {
+        visual.flipX = true;
+        }
 
-        // Reward for staying FAR from the player
-
+        // A distance Vector that is base to give reward to the Ai
         float dist = Vector2.Distance(transform.localPosition, player.localPosition);
 
-        // Small positive reward each step for distance
+        // Reward based on the distance
         AddReward(0.002f * dist);
 
-        // Small time penalty so it does not learn to just stand still forever
+        // Subtracting reward per frame to make the Ai avoid standing still
         AddReward(-0.001f);
     }
 
     public override void Heuristic(in ActionBuffers actionsOut)
     {
-        // Keyboard control for testing
+        // Heuristics Method for test in case is needed
         var cont = actionsOut.ContinuousActions;
         cont[0] = Input.GetAxis("Horizontal");
         cont[1] = Input.GetAxis("Vertical");
@@ -133,7 +91,7 @@ public class EvadePlayerAgentParaense : Agent
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // If the player catches the cat, big negative reward and end the episode
+        // Giving a Negative reward in case the Cat collides with the player
         if (collision.gameObject.CompareTag("Player"))
         {
             AddReward(-1.0f);
@@ -141,7 +99,7 @@ public class EvadePlayerAgentParaense : Agent
             EndEpisode();
         }
 
-        // Optional: light penalty to avoid walls
+        // Negative reward for colliding with the wall
         if (collision.gameObject.CompareTag("fence"))
         {
             AddReward(-0.1f);
@@ -149,8 +107,10 @@ public class EvadePlayerAgentParaense : Agent
 
         
     }
+    
     void OnTriggerEnter2D(Collider2D collision)
     {
+        // A little bit bigger negative reward to avoid getting stuck in the corners of the arena
         if (collision.gameObject.CompareTag("ledge"))
         {
             AddReward(-0.2f);
