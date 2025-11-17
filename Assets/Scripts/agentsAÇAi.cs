@@ -5,7 +5,7 @@ using Unity.MLAgents;
 using Unity.MLAgents.Actuators;
 using Unity.MLAgents.Sensors;
 
-public class EvadePlayerAgentExample : Agent
+public class EvadePlayerAgentParaense : Agent
 {
     [Header("References")]
     [SerializeField] private Transform player;           // Player transform
