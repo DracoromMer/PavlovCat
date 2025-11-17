@@ -10,19 +10,46 @@ public class EvadePlayerAgent : Agent
     [SerializeField]
     private Transform pursuerTransform;
     float timer = 0f;
+    [SerializeField]
+    GameObject Learned;
+    Animator animator;
+    Rigidbody2D rb;
+    [SerializeField]
+    float moveSpeed = 3f;
+    Vector3 distance = new Vector3();
+    Vector3 lastdistance = new Vector3();
+
     public override void OnEpisodeBegin()
     {
         transform.position = new Vector3(-3.5f,0,0);
+        Vector3 d = pursuerTransform.position - transform.position;
+        lastdistance = d;
+    }
+     void Start() 
+    {
+        Learned.SetActive(false);
+        animator = GetComponentInChildren<Animator>();
+        rb = GetComponent<Rigidbody2D>();
+        lastdistance = distance;
     }
     void Update()
     {
         timer += Time.deltaTime;
         if (timer >= 5f)
         {
-            SetReward(1f);
-            EndEpisode();
+            LearnedPopup();
             timer = 0f;
         }
+    }
+    public void LearnedPopup()
+    { 
+        Learned.SetActive(true);
+        StartCoroutine(HideLearnedPopup());
+    }
+    IEnumerator HideLearnedPopup()
+    {
+        yield return new WaitForSeconds(2f);
+        Learned.SetActive(false);
     }
     public override void CollectObservations(VectorSensor sensor)
     {
@@ -35,9 +62,26 @@ public class EvadePlayerAgent : Agent
         Debug.Log(actions.ContinuousActions[0]);
         float moveX = actions.ContinuousActions[0];
         float moveY = actions.ContinuousActions[1];
-        float moveSpeed = 1f;
-        transform.position += new Vector3(moveX, moveY, 0) * moveSpeed * Time.deltaTime;
+        
+        
+        Vector3 distance = (pursuerTransform.position - transform.position);
+        Vector3 movement = new Vector2(moveX, moveY);
+        GameObject pursuer = GameObject.FindGameObjectWithTag("Player");
+        if (pursuer != null)
+        {
+            AddReward(0.1f * distance.normalized.magnitude);
+            lastdistance = distance;
+        }
+
+        rb.velocity = movement * moveSpeed;
+        //transform.position += movement * moveSpeed * Time.deltaTime;
+        
+        animator.Play("Run");
+        
         //Vector2 direction = (pursuerTransform.position + transform.position).normalized;
+
+
+
 
         
     }
@@ -45,8 +89,12 @@ public class EvadePlayerAgent : Agent
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            SetReward(-1f);
+            AddReward(-10f);
             EndEpisode();
+        }
+        if (collision.gameObject.CompareTag("fence"))
+        {
+            AddReward(-0.5f);
         }
     }
 }

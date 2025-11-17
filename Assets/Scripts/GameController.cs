@@ -5,12 +5,14 @@ using UnityEngine;
 
 public class GameController : MonoBehaviour
 {
-    public Transform playerTransform;
-    public Transform evadeAgentTransform;
+public GameObject catAgent;
+public GameObject player;
 
     public TextMeshPro livesText;
 
-    public int lives = 3;
+    public GameObject gameOverPanel;
+
+    public int lives = 8;
 
     void Awake()
     {
@@ -23,13 +25,17 @@ public class GameController : MonoBehaviour
         UpdateUI();
         if (lives <= 0)
         {
-            // Handle game over logic here
             Debug.Log("Game Over!");
+            //gameOverPanel.SetActive(true);
+            //catAgent.GetComponent<EvadePlayerAgent>().enabled = false;
+            //player.GetComponent<MovePlayer>().enabled = false;
+
+            
         }
     }
     public void UpdateUI()
     {
-        livesText.text = "Lives: " + lives.ToString();
+        //livesText.text = "Lives: " + lives.ToString();
     }
 
 }
