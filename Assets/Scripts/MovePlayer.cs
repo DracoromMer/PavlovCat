@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.MLAgents.SideChannels;
 using UnityEngine;
 
 public class MovePlayer : MonoBehaviour
@@ -7,7 +8,11 @@ public class MovePlayer : MonoBehaviour
     [SerializeField] SpriteRenderer visual;
     [SerializeField]
     private float MOVEMENT_SPEED = 3f;
+    [SerializeField] private Vector2 spawnAreaMin = new Vector2(-3.5f, -3.5f);
+    [SerializeField] private Vector2 spawnAreaMax = new Vector2(3.5f, 3.5f);
+    
     public GameController gameController;
+    Rigidbody2D rb;
     float x;
     float y;
 
@@ -15,10 +20,11 @@ public class MovePlayer : MonoBehaviour
     {
         gameController = FindObjectOfType<GameController>();
         visual = GetComponentInChildren<SpriteRenderer>();
+        rb = GetComponent<Rigidbody2D>();   
     }
     void Update()
     {
-        x = Input.GetAxis("Horizontal");
+        x = Input.GetAxisRaw("Horizontal");
         y = Input.GetAxis("Vertical");
 
         FlipSprite(x);
@@ -26,6 +32,7 @@ public class MovePlayer : MonoBehaviour
     void FixedUpdate()
     {   
         transform.localPosition += new Vector3(x, y) * Time.deltaTime * MOVEMENT_SPEED;
+        //rb.velocity = new Vector2(x, y) * MOVEMENT_SPEED;
     }
 
     private void FlipSprite(float _x)
@@ -37,7 +44,14 @@ public class MovePlayer : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Cat"))
         {
-            transform.localPosition = new Vector3(3.5f, 0, 0);
+            // random spawn position 
+            float randomX = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
+            float randomY = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
+            transform.localPosition = new Vector3(randomX, randomY, 0);
+            
+            // Reset movement inputs 
+            x = 0;
+            y = 0;
             //gameController.PlayerTouchAgent();
         }
     }

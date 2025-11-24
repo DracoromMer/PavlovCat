@@ -8,34 +8,27 @@ public class GameController : MonoBehaviour
 public GameObject catAgent;
 public GameObject player;
 
-    public TextMeshPro livesText;
-
-    public GameObject gameOverPanel;
+    public UiManager uiManager;
 
     public int lives = 8;
 
     void Awake()
     {
-
+        uiManager.UpdateLives(lives);
     }
 
     public void PlayerTouchAgent()
     {
         lives--;
-        UpdateUI();
+        uiManager.UpdateLives(lives);
         if (lives <= 0)
         {
             Debug.Log("Game Over!");
-            //gameOverPanel.SetActive(true);
-            //catAgent.GetComponent<EvadePlayerAgent>().enabled = false;
-            //player.GetComponent<MovePlayer>().enabled = false;
+            uiManager.ShowGameOver();
+            catAgent.GetComponent<EvadePlayerAgent>().enabled = false;
+            player.GetComponent<MovePlayer>().enabled = false;
 
             
         }
     }
-    public void UpdateUI()
-    {
-        //livesText.text = "Lives: " + lives.ToString();
-    }
-
 }

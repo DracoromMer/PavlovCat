@@ -16,23 +16,28 @@ public class EvadePlayerAgentParaense : Agent
 
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 3f;
-
-
-    [SerializeField] private float arenaHalfSize = 5f;   
+    [SerializeField] private Vector2 spawnAreaMin = new Vector2(-3.5f, -3.5f);
+    [SerializeField] private Vector2 spawnAreaMax = new Vector2(3.5f, 3.5f);
+    private bool isTouchingFence = false;
 
     
 
     public override void Initialize()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.velocity = Vector2.zero;
        
     }
 
     public override void OnEpisodeBegin()
     {
-        // Reset position of the agent
-        transform.localPosition = new Vector2(-3.5f, 0 );
+        // Random spawn position
+        float randomX = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
+        float randomY = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
+        transform.localPosition = new Vector2(randomX, randomY);
         
+        // Reset collision state
+        isTouchingFence = false;
     }
 
     public override void CollectObservations(VectorSensor sensor)
@@ -43,8 +48,12 @@ public class EvadePlayerAgentParaense : Agent
         Vector2 toPlayer = (Vector2)player.localPosition - (Vector2)transform.localPosition;
     
 
-        //Easing the information for the AI to process
-        sensor.AddObservation(toPlayer / arenaHalfSize);   
+        //Giving the information for the AI to process
+        sensor.AddObservation(toPlayer); 
+        sensor.AddObservation(player.localPosition);
+        sensor.AddObservation(transform.localPosition);
+        sensor.AddObservation(isTouchingFence);
+
       
     }
 
@@ -79,6 +88,10 @@ public class EvadePlayerAgentParaense : Agent
 
         // Subtracting reward per frame to make the Ai avoid standing still
         AddReward(-0.001f);
+        if (isTouchingFence)
+        {
+            AddReward(-0.005f);
+        }
     }
 
     public override void Heuristic(in ActionBuffers actionsOut)
@@ -102,10 +115,20 @@ public class EvadePlayerAgentParaense : Agent
         // Negative reward for colliding with the wall
         if (collision.gameObject.CompareTag("fence"))
         {
+            isTouchingFence = true;
             AddReward(-0.1f);
         }
 
         
+    }
+    
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        // Track when the agent exits the fence collision
+        if (collision.gameObject.CompareTag("fence"))
+        {
+            isTouchingFence = false;
+        }
     }
     
     void OnTriggerEnter2D(Collider2D collision)
@@ -113,7 +136,7 @@ public class EvadePlayerAgentParaense : Agent
         // A little bit bigger negative reward to avoid getting stuck in the corners of the arena
         if (collision.gameObject.CompareTag("ledge"))
         {
-            AddReward(-0.2f);
+            AddReward(-0.3f);
         }
     }
 }
