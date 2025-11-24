@@ -6,6 +6,7 @@ using UnityEngine;
 public class MovePlayer : MonoBehaviour
 {
     [SerializeField] SpriteRenderer visual;
+    Animator animator;
     [SerializeField]
     private float MOVEMENT_SPEED = 3f;
     [SerializeField] private Vector2 spawnAreaMin = new Vector2(-3.5f, -3.5f);
@@ -21,6 +22,7 @@ public class MovePlayer : MonoBehaviour
         gameController = FindObjectOfType<GameController>();
         visual = GetComponentInChildren<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();   
+        animator = GetComponentInChildren<Animator>();
     }
     void Update()
     {
@@ -31,7 +33,16 @@ public class MovePlayer : MonoBehaviour
     }
     void FixedUpdate()
     {   
-        transform.localPosition += new Vector3(x, y) * Time.deltaTime * MOVEMENT_SPEED;
+        Vector3 moveDir = new Vector3(x, y, 0).normalized;
+        transform.localPosition += moveDir * Time.deltaTime * MOVEMENT_SPEED;
+        if (x != 0 || y != 0)
+        {
+            animator.Play("Run");
+        }
+        else
+        {
+            animator.Play("Idle");
+        }
         //rb.velocity = new Vector2(x, y) * MOVEMENT_SPEED;
     }
 

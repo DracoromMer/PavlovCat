@@ -11,6 +11,7 @@ public class EvadePlayerAgentParaense : Agent
     [SerializeField] private Transform player;         
     [SerializeField] private SpriteRenderer visual;      
     [SerializeField] private GameController gameController;
+    Animator animator;
     private Rigidbody2D rb;
     private Vector2 lastPlayerPos;
 
@@ -26,6 +27,7 @@ public class EvadePlayerAgentParaense : Agent
     {
         rb = GetComponent<Rigidbody2D>();
         rb.velocity = Vector2.zero;
+        animator = GetComponentInChildren<Animator>();
        
     }
 
@@ -35,8 +37,9 @@ public class EvadePlayerAgentParaense : Agent
         float randomX = Random.Range(spawnAreaMin.x, spawnAreaMax.x);
         float randomY = Random.Range(spawnAreaMin.y, spawnAreaMax.y);
         transform.localPosition = new Vector2(randomX, randomY);
+        animator.Play("Idle");
         
-        // Reset collision state
+        // Reset collision 
         isTouchingFence = false;
     }
 
@@ -67,6 +70,8 @@ public class EvadePlayerAgentParaense : Agent
         Vector2 moveDir = new Vector2(moveX, moveY);
        //Using the Vector to add velocity to the Rigidbody and controlling the speed with a float
         rb.velocity = moveDir * moveSpeed;
+        animator.Play("Run");
+
         
 
 

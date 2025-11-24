@@ -1091,7 +1091,7 @@ MonoBehaviour:
   catAgent: {fileID: 170320099607841093}
   player: {fileID: 6911966427929522667}
   uiManager: {fileID: 1309261775}
-  lives: 40000000
+  lives: 8
 --- !u!1 &1195640172
 GameObject:
   m_ObjectHideFlags: 0
@@ -2560,6 +2560,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: fence
       objectReference: {fileID: 0}
+    - target: {fileID: 4650562024592856754, guid: 0a7aff598a5d802449b867dda6afc795, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 3a08c38902053d24aab674d741b9f043, type: 2}
     - target: {fileID: 4730922819099247114, guid: 0a7aff598a5d802449b867dda6afc795, type: 3}
       propertyPath: m_Mass
       value: 1000
@@ -2638,7 +2642,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8233819834919508179, guid: 0a7aff598a5d802449b867dda6afc795, type: 3}
       propertyPath: MOVEMENT_SPEED
-      value: 6
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 8233819834919508179, guid: 0a7aff598a5d802449b867dda6afc795, type: 3}
       propertyPath: gameController
