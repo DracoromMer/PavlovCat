@@ -20,7 +20,7 @@ In this project the Unity ML was implemented in 1 main way:
 - [Guia prova ML](https://github.com/muriloboratto/catDog)
 
 ## Links
-[Projeto no Play Unity](https://play.unity.com/en/games/081ea633-3706-412a-82a0-b82324c71ade/webgl-builds)
+[Projeto no Play Unity](https://play.unity.com/en/games/5dd10154-b2c4-4dd0-995f-5565dc43ecf1/ml-build)
 
 ## Colaborators
 [Eduardo Barreto](https://github.com/galinaco)
